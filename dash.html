@@ -1,0 +1,876 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Global Bank | Dashboard</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.21.0/dist/axios.min.js"></script>
+
+    <style>
+        body {
+            background: #f1f5ff;
+            font-family: Arial, sans-serif;
+            color: #102b63;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #073b87, #031d4c);
+            min-height: 100vh;
+        }
+
+        .sidebar .nav-link {
+            color: #dce8ff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: #0875ff;
+            color: white;
+        }
+
+        .main-content {
+            min-width: 0;
+        }
+
+        .navbar {
+            background: white;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(110deg, #06275d, #0875ef);
+            color: white;
+            border-radius: 18px;
+            padding: 35px;
+        }
+
+        .summary-card {
+            border: none;
+            border-radius: 16px;
+            transition: transform .2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border-left: 6px solid #0d6efd;
+        }
+
+        .credit-card {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-left: 6px solid #198754;
+        }
+
+        .debit-card {
+            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+            border-left: 6px solid #dc3545;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .balance-icon {
+            background: #bfdbfe;
+            color: #0752b5;
+        }
+
+        .credit-icon {
+            background: #a7f3d0;
+            color: #047857;
+        }
+
+        .debit-icon {
+            background: #fecdd3;
+            color: #dc2626;
+        }
+
+        .amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #082f70;
+        }
+
+        .history-card {
+            border: none;
+            border-radius: 16px;
+        }
+
+        .table thead th {
+            background: #e8efff;
+            color: #082f70;
+            padding: 16px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 16px;
+            vertical-align: middle;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 18px;
+        }
+
+        .modal-header {
+            background: #073b87;
+            color: white;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .welcome-banner {
+                padding: 25px;
+            }
+
+            .welcome-banner h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+
+    <script>
+
+        // ADD DEBIT - Original API functionality
+
+        function dcard() {
+
+            let uid = localStorage.getItem("expuid");
+
+            let ddt = document.getElementById("ddt").value;
+            let damt = document.getElementById("damt").value;
+            let dnote = document.getElementById("dnote").value;
+
+            axios.post(
+                "http://codingshika.com/APP/EXP/insert_debit.php?uid="
+                + uid
+                + "&date=" + ddt
+                + "&note=" + encodeURIComponent(dnote)
+                + "&debit=" + damt
+                + "&credit=" + 0
+            )
+            .then(res => {
+
+                if(res.data.posts.status == "200") {
+
+                    alert("Debit Successfully");
+
+                    window.location.href = "dash.html";
+
+                    let modaleElement = document.getElementById("dexamplemodal");
+
+                    let modal = bootstrap.Modal.getInstance(modaleElement);
+
+                    if(modal) {
+                        modal.hide();
+                    }
+
+                } else {
+
+                    alert("Failed Debit");
+
+                }
+
+            })
+            .catch(error => {
+                console.error(error);
+                alert("Debit API Error");
+            });
+
+        }
+
+
+        // ADD CREDIT - Original API functionality
+
+        function crdt() {
+
+            let uid = localStorage.getItem("expuid");
+
+            let dt = document.getElementById("dt").value;
+            let camt = document.getElementById("camt").value;
+            let cnote = document.getElementById("note").value;
+
+            axios.post(
+                "http://codingshika.com/APP/EXP/insert_credit.php?uid="
+                + uid
+                + "&date=" + dt
+                + "&note=" + encodeURIComponent(cnote)
+                + "&debit=" + 0
+                + "&credit=" + camt
+            )
+            .then(res => {
+
+                if(res.data.posts.status == "200") {
+
+                    alert("Credit Added Successfully");
+
+                    window.location.href = "dash.html";
+
+                    let modaleElement = document.getElementById("examplemodal");
+
+                    let modal = bootstrap.Modal.getInstance(modaleElement);
+
+                    if(modal) {
+                        modal.hide();
+                    }
+
+                } else {
+
+                    alert("Error in Adding Credit");
+
+                }
+
+            })
+            .catch(error => {
+                console.error(error);
+                alert("Credit API Error");
+            });
+
+        }
+
+
+        // GET USER AND OPENING BALANCE - Original functionality
+function getdata() {
+
+    let unm = localStorage.getItem("expunm");
+    let uid = localStorage.getItem("expuid");
+
+    document.getElementById("nm").innerHTML = unm;
+    document.getElementById("id").innerHTML = uid;
+
+    // Opening Balance API
+    axios.post(
+        "http://codingshika.com/APP/EXP/opbal_list.php?uid=" + uid
+    )
+    .then(res => {
+
+        console.log("Opening Balance:", res.data);
+
+        let bal = res.data.posts.post[0]['OPBAL'];
+
+        document.getElementById("bal").innerHTML = bal;
+
+    })
+    .catch(error => {
+        console.error("Balance API Error:", error);
+        document.getElementById("bal").innerHTML = "Error";
+    });
+
+
+    // Transaction History API
+    axios.post(
+        "http://codingshika.com/APP/EXP/transaction_list.php?uid=" + uid
+    )
+    .then(res => {
+
+        console.log("Transaction Data:", res.data);
+
+        let l = res.data.posts.post.length;
+
+        let rows = "";
+        let crdt=0
+        let dbt=0
+
+        for (let i = 0; i < l; i++) {
+
+            let data = res.data.posts.post[i];
+
+            crdt= crdt+ parseInt(data['CREDIT']);
+            document.getElementById("c").innerHTML = crdt;
+
+            dbt= dbt+ parseInt(data['DEBIT']); 
+            document.getElementById("d").innerHTML = dbt;
+
+
+            rows += `
+                <tr>
+                    <td>${data['T_ID']}</td>
+                    <td>${data['NOTE']}</td>
+                    <td>${data['CREDIT']}</td>
+                    <td>${data['DEBIT']}</td>
+                    <td>${data['CLBAL']}</td>
+                </tr>
+            `;
+        }
+
+        document.getElementById("tdata").innerHTML = rows;
+
+    })
+    .catch(error => {
+        console.error("Transaction API Error:", error);
+    });
+
+}
+</script>
+
+</head>
+
+<body onload="getdata()">
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <!-- SIDEBAR -->
+
+        <div class="col-lg-2 col-md-3 sidebar p-3">
+
+            <div class="text-center text-white py-4">
+
+                <i class="bi bi-bank fs-1"></i>
+
+                <h4 class="fw-bold mt-2">Global Bank</h4>
+
+                <small>Your Trust, Our Priority</small>
+
+            </div>
+
+            <hr class="text-white">
+
+            <nav class="nav flex-column">
+
+                <a href="#" class="nav-link active">
+                    <i class="bi bi-house-door me-2"></i>
+                    Dashboard
+                </a>
+
+                <a href="#history" class="nav-link">
+                    <i class="bi bi-arrow-left-right me-2"></i>
+                    Transactions
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-wallet2 me-2"></i>
+                    Accounts
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-graph-up me-2"></i>
+                    Reports
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i class="bi bi-gear me-2"></i>
+                    Settings
+                </a>
+
+            </nav>
+
+            <hr class="text-white">
+
+            <a href="index.html" class="nav-link text-white">
+                <i class="bi bi-box-arrow-right me-2"></i>
+                Logout
+            </a>
+
+        </div>
+
+
+        <!-- MAIN CONTENT -->
+
+        <div class="col-lg-10 col-md-9 main-content p-0">
+
+            <!-- NAVBAR -->
+
+            <nav class="navbar shadow-sm px-4 py-3">
+
+                <div class="container-fluid">
+
+                    <span class="fw-bold fs-5">
+                        Banking Dashboard
+                    </span>
+
+                    <div class="ms-auto d-flex align-items-center gap-3">
+
+                        <i class="bi bi-bell fs-5"></i>
+
+                        <i class="bi bi-person-circle fs-3 text-primary"></i>
+
+                        <div>
+
+                            <h6 class="mb-0" id="nm">User</h6>
+
+                            <small class="text-secondary">
+                                ID: <span id="id">N/A</span>
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </nav>
+
+
+            <div class="container-fluid p-4">
+
+                <!-- WELCOME BANNER -->
+
+                <div class="welcome-banner mb-4">
+
+                    <h1 class="fw-bold">
+                        Bank Smarter,
+                        <br>
+                        <span class="text-info">Live Better</span>
+                    </h1>
+
+                    <p class="mb-0">
+                        Secure. Simple. Seamless.
+                    </p>
+
+                </div>
+
+
+                <!-- BALANCE CARDS -->
+
+                <div class="row g-4 mb-4">
+
+                    <!-- OPEN BALANCE -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <div class="card summary-card balance-card h-100">
+
+                            <div class="card-body p-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="card-icon balance-icon">
+                                        <i class="bi bi-wallet2"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h5 class="fw-bold">Opening Balance</h5>
+
+                                        <h3 class="amount mb-0">
+                                            ₹ <span id="bal">Loading...</span>
+                                        </h3>
+
+                                        <small class="text-secondary">
+                                            Available Balance
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CREDIT CARD -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <div class="card summary-card credit-card h-100">
+
+                            <div class="card-body p-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="card-icon credit-icon">
+                                        <i class="bi bi-arrow-down-circle-fill"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h5 class="fw-bold">Add Credit</h5>
+
+                                        <h3 class="amount text-success">
+                                            <i class="bi bi-plus-circle"></i>
+                                        </h3>
+
+                                        <button class="btn btn-success btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#examplemodal">
+
+                                            Add Credit
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DEBIT CARD -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <div class="card summary-card debit-card h-100">
+
+                            <div class="card-body p-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="card-icon debit-icon">
+                                        <i class="bi bi-arrow-up-circle-fill"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h5 class="fw-bold">Add Debit</h5>
+
+                                        <h3 class="amount text-danger">
+                                            <i class="bi bi-dash-circle"></i>
+                                        </h3>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#dexamplemodal">
+
+                                            Add Debit
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                
+
+                 <!-- TOTAL CREDIT CARD -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <div class="card summary-card credit-card h-100">
+
+                            <div class="card-body p-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="card-icon credit-icon">
+                                        <i class="bi bi-arrow-down-circle-fill"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h5 class="fw-bold">TOTAL Add Credit</h5>
+
+                                         <h3 class="amount mb-0">
+                                            ₹ <span id="c">Loading...</span>
+                                        </h3>
+                                       
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!--  TOTAL DEBIT CARD -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <div class="card summary-card debit-card h-100">
+
+                            <div class="card-body p-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="card-icon debit-icon">
+                                        <i class="bi bi-arrow-up-circle-fill"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h5 class="fw-bold">TOTAL Add Debit</h5>
+
+                                         <h3 class="amount mb-0">
+                                            ₹ <span id="d">Loading...</span>
+                                        </h3>
+
+                                       
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                     </div>
+
+                </div>
+                <!-- TRANSACTION HISTORY -->
+
+                <div class="card history-card shadow-sm" id="history">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+                            <h4 class="fw-bold mb-2">
+
+                                <i class="bi bi-clock-history text-primary me-2"></i>
+
+                                Transaction History
+
+                            </h4>
+
+                            <button class="btn btn-outline-primary rounded-pill">
+
+                                View All Transactions
+
+                                <i class="bi bi-arrow-right ms-2"></i>
+
+                            </button>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Note</th>
+                                        <th>Credit</th>
+                                        <th>Debit</th>
+                                        <th>ClBal</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="tdata">
+
+
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="text-center mt-4 text-secondary">
+
+                    <small>
+                         2026 Global Bank | Expense Manager
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CREDIT MODAL -->
+
+<div class="modal fade" id="examplemodal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Add Credit Transaction
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body p-4">
+
+                <label class="form-label">Transaction Date</label>
+
+                <input class="form-control mb-3"
+                       id="dt"
+                       type="date">
+
+                <label class="form-label">Credit Amount</label>
+
+                <input class="form-control mb-3"
+                       id="camt"
+                       type="number"
+                       placeholder="Enter credit amount">
+
+                <label class="form-label">Description</label>
+
+                <input class="form-control"
+                       id="note"
+                       type="text"
+                       placeholder="Enter notes">
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+                <button type="button"
+                        onclick="crdt()"
+                        class="btn btn-success">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Add Credit
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DEBIT MODAL -->
+
+<div class="modal fade" id="dexamplemodal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    <i class="bi bi-dash-circle me-2"></i>
+                    Add Debit Transaction
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body p-4">
+
+                <label class="form-label">Transaction Date</label>
+
+                <input class="form-control mb-3"
+                       id="ddt"
+                       type="date">
+
+                <label class="form-label">Debit Amount</label>
+
+                <input class="form-control mb-3"
+                       id="damt"
+                       type="number"
+                       placeholder="Enter debit amount">
+
+                <label class="form-label">Description</label>
+
+                <input class="form-control"
+                       id="dnote"
+                       type="text"
+                       placeholder="Enter notes">
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+                <button type="button"
+                        onclick="dcard()"
+                        class="btn btn-danger">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Add Debit
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
